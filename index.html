@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Fake News Detector</title>
+
+    <style>
+      body {
+        font-family: Arial;
+        background: linear-gradient(135deg, #0f172a, #1e293b);
+        color: white;
+        margin: 0;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: auto;
+        padding: 20px;
+      }
+
+      h1 {
+        text-align: center;
+      }
+
+      .card {
+        background: #1e293b;
+        padding: 20px;
+        border-radius: 15px;
+        margin-top: 20px;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border-radius: 10px;
+        border: none;
+      }
+
+      button {
+        padding: 12px 20px;
+        margin-top: 15px;
+        border: none;
+        border-radius: 10px;
+        background: #38bdf8;
+        cursor: pointer;
+      }
+
+      .result {
+        margin-top: 20px;
+        background: #0f172a;
+        padding: 15px;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>🧠 AI Fake News Detector</h1>
+
+      <!-- LOGIN -->
+      <div class="card" id="login">
+        <h2>Login</h2>
+        <input type="text" id="username" placeholder="Enter Username" />
+        <input type="password" id="password" placeholder="Enter Password" />
+        <button onclick="login()">Login</button>
+      </div>
+
+      <!-- MAIN -->
+      <div class="card" id="app" style="display: none">
+        <h2>Check News</h2>
+
+        <textarea
+          id="news"
+          rows="5"
+          placeholder="Paste news here..."
+        ></textarea>
+
+        <input
+          type="text"
+          id="source"
+          placeholder="Enter news source (optional)"
+        />
+
+        <button onclick="detect()">Analyze</button>
+
+        <div class="result" id="result"></div>
+      </div>
+    </div>
+
+    <script>
+      function login() {
+        let user = document.getElementById("username").value;
+        let pass = document.getElementById("password").value;
+
+        if (user !== "" && pass !== "") {
+          document.getElementById("login").style.display = "none";
+          document.getElementById("app").style.display = "block";
+        } else {
+          alert("Please enter username and password");
+        }
+      }
+
+      async function detect() {
+        let text = document.getElementById("news").value;
+        let source = document.getElementById("source").value;
+
+        if (text.trim() === "") {
+          alert("Enter news!");
+          return;
+        }
+
+        let response = await fetch("http://127.0.0.1:5000/detect", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text }),
+        });
+
+        let data = await response.json();
+
+        let color = data.result.includes("Fake") ? "#ef4444" : "#22c55e";
+
+        let resultHTML = `
+        <h3 style="color:${color};">🧠 ${data.result}</h3>
+
+        <div style="margin:10px 0;">Confidence: ${data.confidence}%</div>
+
+        <div style="background:#334155; border-radius:10px; overflow:hidden;">
+            <div style="width:${data.confidence}%; background:${color}; padding:5px;">
+            </div>
+        </div>
+
+        <p><b>Category:</b> ${data.category}</p>
+
+        <b>Reasons:</b>
+        <ul>
+            ${data.reasons.map((r) => `<li>${r}</li>`).join("")}
+        </ul>
+    `;
+
+        if (source === "") {
+          resultHTML +=
+            "<p>⚠ No source provided — reliability may be lower</p>";
+        } else {
+          resultHTML += `<p>✔ Source: ${source}</p>`;
+        }
+
+        resultHTML += `
+        <p style="font-size:12px;color:gray;">
+        ⚠ Confidence shows probability, not absolute truth.
+        </p>
+
+        <p style="margin-top:10px;">
+        <b>Final Verdict:</b> This news appears ${data.result.toLowerCase()} based on AI analysis.
+        </p>
+    `;
+
+        document.getElementById("result").innerHTML = resultHTML;
+      }
+    </script>
+  </body>
+</html>
