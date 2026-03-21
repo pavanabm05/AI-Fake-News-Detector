@@ -7,50 +7,80 @@
 
     <style>
       body {
-        font-family: Arial;
+        font-family: "Segoe UI";
+        margin: 0;
         background: linear-gradient(135deg, #0f172a, #1e293b);
         color: white;
-        margin: 0;
       }
 
-      .container {
-        max-width: 900px;
-        margin: auto;
-        padding: 20px;
+      /* Navbar */
+      .navbar {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 30px;
+        background: #020617;
       }
 
-      h1 {
+      /* Sections */
+      .section {
+        padding: 50px 20px;
         text-align: center;
+      }
+
+      /* Input Fix */
+      input {
+        width: 250px;
+        padding: 10px;
+        border-radius: 10px;
+        border: none;
+      }
+
+      /* Buttons */
+      button {
+        padding: 10px 15px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        margin-top: 10px;
+        background: #38bdf8;
+      }
+
+      /* Cards */
+      .cards {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: wrap;
       }
 
       .card {
         background: #1e293b;
         padding: 20px;
-        border-radius: 15px;
-        margin-top: 20px;
+        border-radius: 10px;
+        width: 180px;
       }
 
-      input,
+      /* Hidden */
+      .hidden {
+        display: none;
+      }
+
+      /* Analyzer */
+      .container {
+        max-width: 700px;
+        margin: auto;
+        padding: 20px;
+      }
+
       textarea {
         width: 100%;
-        padding: 12px;
-        margin-top: 10px;
+        padding: 10px;
         border-radius: 10px;
-        border: none;
-      }
-
-      button {
-        padding: 12px 20px;
-        margin-top: 15px;
-        border: none;
-        border-radius: 10px;
-        background: #38bdf8;
-        cursor: pointer;
       }
 
       .result {
         margin-top: 20px;
-        background: #0f172a;
+        background: #020617;
         padding: 15px;
         border-radius: 10px;
       }
@@ -58,32 +88,93 @@
   </head>
 
   <body>
-    <div class="container">
-      <h1>🧠 AI Fake News Detector</h1>
+    <!-- LOGIN -->
+    <div class="section" id="loginPage">
+      <h2>Welcome 👋</h2>
+      <p>AI Fake News Detection System</p>
 
-      <!-- LOGIN -->
-      <div class="card" id="login">
-        <h2>Login</h2>
-        <input type="text" id="username" placeholder="Enter Username" />
-        <input type="password" id="password" placeholder="Enter Password" />
-        <button onclick="login()">Login</button>
+      <input type="text" id="username" placeholder="Enter Username" />
+      <br />
+      <button onclick="login()">Continue</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="hidden">
+      <div class="navbar">
+        <div>🧠 AI Detector</div>
+        <div>
+          <button onclick="showDashboard()">Dashboard</button>
+          <button onclick="openAnalyzer()">Analyze</button>
+        </div>
       </div>
 
-      <!-- MAIN -->
-      <div class="card" id="app" style="display: none">
-        <h2>Check News</h2>
+      <div class="section">
+        <h1>Welcome, <span id="userDisplay"></span> 👋</h1>
+        <p>Detect fake news instantly using AI</p>
+        <button onclick="openAnalyzer()">Start Analysis</button>
+      </div>
 
-        <textarea
-          id="news"
-          rows="5"
-          placeholder="Paste news here..."
-        ></textarea>
+      <!-- About FIX -->
+      <div class="section">
+        <h2>About</h2>
+        <p style="max-width: 600px; margin: auto">
+          This system uses machine learning techniques to analyze news content
+          and determine whether it is fake or real. It provides a confidence
+          score along with explanations to help users understand the result
+          clearly.
+        </p>
+      </div>
 
-        <input
-          type="text"
-          id="source"
-          placeholder="Enter news source (optional)"
-        />
+      <!-- Features FIX -->
+      <div class="section">
+        <h2>Features</h2>
+
+        <div class="cards">
+          <div class="card">🧠 AI Detection</div>
+          <div class="card">📊 Confidence Score</div>
+          <div class="card">🔍 Explainable Results</div>
+          <div class="card">⚡ Fast Analysis</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>How It Works</h2>
+        <p>1. Enter news</p>
+        <p>2. AI analyzes text</p>
+        <p>3. Get result</p>
+      </div>
+
+      <div class="section">
+        <h2>Ready?</h2>
+        <button onclick="openAnalyzer()">🚀 Analyze Now</button>
+      </div>
+    </div>
+
+    <!-- ANALYZER -->
+    <div id="analyzer" class="hidden">
+      <div class="navbar">
+        <div>🧠 AI Detector</div>
+        <div>
+          <button onclick="showDashboard()">Dashboard</button>
+        </div>
+      </div>
+
+      <div class="container">
+        <h2>Analyze News</h2>
+
+        <textarea id="news" rows="5"></textarea>
+
+        <br />
+
+        <button onclick="fillExample('Win free iPhone now!!!')">Fake</button>
+        <button onclick="fillExample('Government policy announced')">
+          Real
+        </button>
+        <button onclick="fillExample('Coffee may reduce disease risk')">
+          Tricky
+        </button>
+
+        <br />
 
         <button onclick="detect()">Analyze</button>
 
@@ -91,75 +182,6 @@
       </div>
     </div>
 
-    <script>
-      function login() {
-        let user = document.getElementById("username").value;
-        let pass = document.getElementById("password").value;
-
-        if (user !== "" && pass !== "") {
-          document.getElementById("login").style.display = "none";
-          document.getElementById("app").style.display = "block";
-        } else {
-          alert("Please enter username and password");
-        }
-      }
-
-      async function detect() {
-        let text = document.getElementById("news").value;
-        let source = document.getElementById("source").value;
-
-        if (text.trim() === "") {
-          alert("Enter news!");
-          return;
-        }
-
-        let response = await fetch("http://127.0.0.1:5000/detect", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: text }),
-        });
-
-        let data = await response.json();
-
-        let color = data.result.includes("Fake") ? "#ef4444" : "#22c55e";
-
-        let resultHTML = `
-        <h3 style="color:${color};">🧠 ${data.result}</h3>
-
-        <div style="margin:10px 0;">Confidence: ${data.confidence}%</div>
-
-        <div style="background:#334155; border-radius:10px; overflow:hidden;">
-            <div style="width:${data.confidence}%; background:${color}; padding:5px;">
-            </div>
-        </div>
-
-        <p><b>Category:</b> ${data.category}</p>
-
-        <b>Reasons:</b>
-        <ul>
-            ${data.reasons.map((r) => `<li>${r}</li>`).join("")}
-        </ul>
-    `;
-
-        if (source === "") {
-          resultHTML +=
-            "<p>⚠ No source provided — reliability may be lower</p>";
-        } else {
-          resultHTML += `<p>✔ Source: ${source}</p>`;
-        }
-
-        resultHTML += `
-        <p style="font-size:12px;color:gray;">
-        ⚠ Confidence shows probability, not absolute truth.
-        </p>
-
-        <p style="margin-top:10px;">
-        <b>Final Verdict:</b> This news appears ${data.result.toLowerCase()} based on AI analysis.
-        </p>
-    `;
-
-        document.getElementById("result").innerHTML = resultHTML;
-      }
-    </script>
+    <script src="script.js"></script>
   </body>
 </html>
